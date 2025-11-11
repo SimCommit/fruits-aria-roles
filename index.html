@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Dropdown mit ARIA</title>
+</head>
+
+<body>
+    <h1>Custom Dropdown mit ARIA</h1>
+
+    <fieldset>
+        <legend>Wähle deine Lieblingsfrüchte</legend>
+
+        <div class="search-wrapper">
+            <input type="text" id="fruitCombobox" role="combobox" aria-expanded="false" aria-controls="fruitListbox"
+                aria-autocomplete="list" aria-haspopup="listbox" placeholder="Frucht suchen oder auswählen..."
+                onfocus="openListbox()" oninput="filterFruits()">
+            <button type="button" aria-label="Dropdown öffnen" onclick="toggleListbox()">▼</button>
+        </div>
+
+        <div id="fruitListbox" role="listbox" aria-multiselectable="true" hidden>
+            <label role="option">
+                <input type="checkbox" value="apfel" onchange="updateSelection()"> 🍎 Apfel
+            </label>
+            <label role="option">
+                <input type="checkbox" value="banane" onchange="updateSelection()"> 🍌 Banane
+            </label>
+            <label role="option">
+                <input type="checkbox" value="kirsche" onchange="updateSelection()"> 🍒 Kirsche
+            </label>
+            <label role="option">
+                <input type="checkbox" value="orange" onchange="updateSelection()"> 🍊 Orange
+            </label>
+            <label role="option">
+                <input type="checkbox" value="traube" onchange="updateSelection()"> 🍇 Traube
+            </label>
+        </div>
+
+        <p id="selectedOutput" aria-live="polite"></p>
+    </fieldset>
+
+    <script>
+        const input = document.getElementById('fruitCombobox');
+        const listbox = document.getElementById('fruitListbox');
+        const output = document.getElementById('selectedOutput');
+
+        function toggleListbox() {
+            const expanded = input.getAttribute('aria-expanded') === 'true';
+            input.setAttribute('aria-expanded', !expanded);
+            listbox.hidden = expanded;
+            if (!expanded) input.focus();
+        }
+
+        function openListbox() {
+            input.setAttribute('aria-expanded', 'true');
+            listbox.hidden = false;
+        }
+
+        function closeListbox() {
+            input.setAttribute('aria-expanded', 'false');
+            listbox.hidden = true;
+        }
+
+        function filterFruits() {
+            const term = input.value.toLowerCase();
+            const options = listbox.querySelectorAll('label');
+            options.forEach(label => {
+                const text = label.textContent.toLowerCase();
+                label.hidden = !text.includes(term);
+            });
+            openListbox();
+        }
+
+        function updateSelection() {
+            const selected = Array.from(listbox.querySelectorAll('input:checked'))
+                .map(cb => cb.value);
+            output.textContent = selected.length
+                ? `Ausgewählt: ${selected.join(', ')}`
+                : '';
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-wrapper') && !e.target.closest('#fruitListbox')) {
+                closeListbox();
+            }
+        });
+    </script>
+
+    <style>
+        body {
+            font-family: sans-serif;
+            line-height: 1.5;
+            max-width: 360px;
+            /* angepasst an natives Beispiel */
+            margin: 40px auto;
+            font-size: 15px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        [role="combobox"] {
+            flex: 1;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 6px 8px;
+            font-size: 0.95rem;
+        }
+
+        [role="listbox"][hidden] {
+            display: none !important;
+        }
+
+        [role="listbox"] {
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-top: 4px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: white;
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+        }
+
+        label {
+            cursor: pointer;
+        }
+
+        [role="option"]:hover {
+            background: #f0f0f0;
+        }
+
+        button {
+            background: none;
+            border: 1px solid #ccc;
+            padding: 6px 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            box-sizing: border-box;
+        }
+    </style>
+
+</body>
+
+</html>
